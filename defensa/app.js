@@ -6,14 +6,21 @@
 
   /* ---------- Datos: personas invitadas (edita aquí nombres y colores) ---------- */
 
+  // name: nombre completo (lista «¿Quién eres?»); short: nombre de pila
+  // (saludo, confirmación y resultados).
   var VOTERS = [
-    { name: 'Ricardo Hidalgo Aragón',      email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
-    { name: 'Gregorio Robles Martínez',    email: 'grex@gsyc.urjc.es',               color: '#ffb8de' },
-    { name: 'Jesús González Barahona',     email: 'jesus.gonzalez.barahona@urjc.es', color: '#3fe3ff' },
-    { name: 'Baltasar Fernández Manjón',   email: 'balta@fdi.ucm.es',                color: '#ffb852' },
-    { name: 'Raquel Hijón Neira',          email: 'raquel.hijon@urjc.es',            color: '#b48cff' },
-    { name: 'Edmundo Tovar Caro',          email: 'edmundo.tovar@upm.es',            color: '#4be07a' }
+    { name: 'Ricardo Hidalgo Aragón',    short: 'Ricardo',  email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
+    { name: 'Gregorio Robles Martínez',  short: 'Gregorio', email: 'grex@gsyc.urjc.es',               color: '#ffb8de' },
+    { name: 'Jesús González Barahona',   short: 'Jesús',    email: 'jesus.gonzalez.barahona@urjc.es', color: '#3fe3ff' },
+    { name: 'Baltasar Fernández Manjón', short: 'Baltasar', email: 'balta@fdi.ucm.es',                color: '#ffb852' },
+    { name: 'Raquel Hijón Neira',        short: 'Raquel',   email: 'raquel.hijon@urjc.es',            color: '#b48cff' },
+    { name: 'Edmundo Tovar Caro',        short: 'Edmundo',  email: 'edmundo.tovar@upm.es',            color: '#4be07a' }
   ];
+
+  function shortName(v) {
+    if (!v) return '';
+    return v.short || String(v.name || '').split(' ')[0];
+  }
 
   /* ---------- Datos: días posibles (2027) ---------- */
 
@@ -242,7 +249,7 @@
     var v = voterByEmail(email);
     if (!v) return;
     state.candidate = v;
-    $('confirm-name').textContent = v.name;
+    $('confirm-name').textContent = shortName(v);
     var holder = $('confirm-avatar');
     holder.innerHTML = '';
     holder.appendChild(ghost(v.color));
@@ -277,7 +284,7 @@
       return;
     }
     if (typed !== v.email.toLowerCase()) {
-      err.textContent = 'El correo no coincide con el que tenemos registrado para ' + v.name + '.';
+      err.textContent = 'El correo no coincide con el que tenemos registrado para ' + shortName(v) + '.';
       input.classList.add('is-bad');
       shake($('confirm-form'));
       input.focus();
@@ -372,7 +379,8 @@
   function openVote() {
     if (!state.session) { showView('view-login'); return; }
     state.returnView = 'vote';
-    $('vote-hello').textContent = '👋 Hola, ' + state.session.name;
+    var me = voterByEmail(state.session.email) || state.session;
+    $('vote-hello').textContent = '👋 Hola, ' + shortName(me);
     var saved = localVote(state.session.email);
     state.selected = new Set(saved && Array.isArray(saved.dates) ? saved.dates : []);
     renderDates();
@@ -435,7 +443,8 @@
       var d = dateById(id);
       if (d) chips.appendChild(el('li', '', d.label));
     });
-    $('done-sub').textContent = 'Gracias, ' + state.session.name + '. Has votado:';
+    var doneMe = voterByEmail(state.session.email) || state.session;
+    $('done-sub').textContent = 'Gracias, ' + shortName(doneMe) + '. Has votado:';
     var when = updatedAt ? new Date(updatedAt) : new Date();
     $('done-fine').textContent = (SERVER
       ? 'Voto guardado en el servidor.'
@@ -468,7 +477,7 @@
       var v = votesByEmail[email];
       if (!v || !Array.isArray(v.dates)) return;
       var voter = voterByEmail(email);
-      var name = voter ? voter.name : email;
+      var name = voter ? shortName(voter) : email;
       var isMe = state.session && normalizeEmail(state.session.email) === normalizeEmail(email);
       var label = isMe ? name + ' (tú)' : name;
       var ids = normalizeDateIds(v.dates);
