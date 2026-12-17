@@ -7,7 +7,7 @@
   /* ---------- Datos: personas invitadas (edita aquí nombres y colores) ---------- */
 
   var VOTERS = [
-    { name: 'Ricardo Hidalgo',             email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
+    { name: 'Ricardo Hidalgo Aragón',      email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
     { name: 'Gregorio Robles Martínez',    email: 'grex@gsyc.urjc.es',               color: '#ffb8de' },
     { name: 'Jesús González Barahona',     email: 'jesus.gonzalez.barahona@urjc.es', color: '#3fe3ff' },
     { name: 'Baltasar Fernández Manjón',   email: 'balta@fdi.ucm.es',                color: '#ffb852' },
