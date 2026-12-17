@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1140">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Votación cerrada para elegir el día de la defensa.">
+  <title>Defensa · Votación</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="deco" aria-hidden="true">
+    <span class="deco-dot d1"></span>
+    <span class="deco-dot d2"></span>
+    <span class="deco-dot d3"></span>
+    <span class="deco-dot d4"></span>
+    <span class="deco-dot d5"></span>
+    <span class="deco-ghost g1"><i class="eye"></i><i class="eye"></i></span>
+    <span class="deco-ghost g2"><i class="eye"></i><i class="eye"></i></span>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Inicio">
+      <span class="brand-pac" aria-hidden="true"></span>
+      <span class="brand-text">DEFENSA</span>
+    </a>
+    <nav class="top-nav" aria-label="Navegación">
+      <button type="button" class="chip" id="btn-results-top">🏆 Resultados</button>
+      <button type="button" class="chip hidden" id="btn-logout">Salir</button>
+    </nav>
+  </header>
+
+  <main id="app">
+
+    <!-- 1 · ACCESO -->
+    <section class="view" id="view-login" aria-labelledby="login-title">
+      <div class="hero">
+        <h1 id="login-title">¿Qué día <span class="hl">defendemos</span>?</h1>
+        <p class="hero-sub">Marca todos los días que te vengan bien. Elige tu nombre para entrar.</p>
+      </div>
+
+      <div class="panel" id="voters-panel">
+        <h2 class="panel-title">Personas invitadas</h2>
+        <div class="voters" id="voters"></div>
+
+        <button type="button" class="link-btn" id="btn-other">¿No estás en la lista? Escribe tu correo</button>
+
+        <form class="other-form hidden" id="other-form" novalidate>
+          <label class="sr-only" for="other-email">Correo electrónico</label>
+          <input type="email" id="other-email" placeholder="nombre@universidad.es" autocomplete="email" required>
+          <button type="submit" class="btn btn-primary">Continuar</button>
+        </form>
+
+        <p class="mode-note" id="mode-note"></p>
+      </div>
+
+      <div class="panel hidden" id="code-panel">
+        <h2 class="panel-title">Revisa tu correo 📬</h2>
+        <p class="code-lead">Hemos enviado un código de 6 cifras a <strong id="code-email"></strong>.</p>
+        <form id="code-form" novalidate>
+          <label class="sr-only" for="code-input">Código de verificación</label>
+          <input type="text" id="code-input" class="code-input" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="6" pattern="[0-9]*" placeholder="······" aria-describedby="code-error">
+          <p class="form-error" id="code-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-big" id="btn-verify">Verificar y entrar</button>
+        </form>
+        <div class="code-actions">
+          <button type="button" class="link-btn" id="btn-resend">Reenviar código</button>
+          <button type="button" class="link-btn" id="btn-back">Usar otro correo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · VOTACIÓN -->
+    <section class="view hidden" id="view-vote" aria-labelledby="vote-title">
+      <div class="hero hero-small">
+        <p class="hello" id="vote-hello"></p>
+        <h1 id="vote-title">Marca los días que <span class="hl">te vienen bien</span></h1>
+        <p class="hero-sub">Puedes elegir varios. Tu voto queda registrado a tu nombre.</p>
+      </div>
+
+      <div class="dates" id="dates" role="group" aria-label="Días de la defensa"></div>
+
+      <div class="vote-bar">
+        <p class="vote-status" id="vote-status" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary btn-big" id="btn-submit">¡WAKA! Enviar mi voto</button>
+      </div>
+      <p class="fine" id="vote-fine"></p>
+    </section>
+
+    <!-- 3 · VOTO REGISTRADO -->
+    <section class="view hidden" id="view-done" aria-labelledby="done-title">
+      <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="done-card">
+        <div class="done-pac" aria-hidden="true"></div>
+        <h1 id="done-title">¡Voto registrado!</h1>
+        <p class="done-sub" id="done-sub"></p>
+        <ul class="chips" id="done-chips"></ul>
+        <p class="fine" id="done-fine"></p>
+        <div class="done-actions">
+          <button type="button" class="btn btn-primary" id="btn-done-results">Ver resultados</button>
+          <button type="button" class="btn btn-ghost" id="btn-change">Cambiar mi voto</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · RESULTADOS -->
+    <section class="view hidden" id="view-results" aria-labelledby="results-title">
+      <div class="hero hero-small">
+        <h1 id="results-title">🏆 <span class="hl">Resultados</span> en directo</h1>
+        <p class="hero-sub" id="results-summary"></p>
+      </div>
+      <div class="results" id="results"></div>
+      <div class="results-actions">
+        <button type="button" class="btn btn-ghost" id="btn-refresh">↻ Actualizar</button>
+        <button type="button" class="btn btn-primary" id="btn-results-back">Volver</button>
+      </div>
+      <p class="fine" id="results-updated"></p>
+    </section>
+
+    <!-- Carga -->
+    <section class="view hidden" id="view-loading" aria-label="Cargando">
+      <div class="loader">
+        <div class="loader-pac" aria-hidden="true"></div>
+        <p id="loading-text">Cargando…</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span class="foot-pac" aria-hidden="true"></span>
+    <span>Defensa · votación cerrada · solo personas invitadas</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
