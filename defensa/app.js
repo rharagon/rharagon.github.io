@@ -7,12 +7,12 @@
   /* ---------- Datos: personas invitadas (edita aquí nombres y colores) ---------- */
 
   var VOTERS = [
-    { name: 'Ricardo Hidalgo',     email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
-    { name: 'Grex',                email: 'grex@gsyc.urjc.es',               color: '#ffb8de' },
-    { name: 'Jesús González Barahona', email: 'jesus.gonzalez.barahona@urjc.es', color: '#3fe3ff' },
-    { name: 'Balta',               email: 'balta@fdi.ucm.es',                color: '#ffb852' },
-    { name: 'Raquel Hijón',        email: 'raquel.hijon@urjc.es',            color: '#b48cff' },
-    { name: 'Edmundo Tovar',       email: 'edmundo.tovar@upm.es',            color: '#4be07a' }
+    { name: 'Ricardo Hidalgo',             email: 'r.hidalgoa.2024@alumnos.urjc.es', color: '#ff4d5e' },
+    { name: 'Gregorio Robles Martínez',    email: 'grex@gsyc.urjc.es',               color: '#ffb8de' },
+    { name: 'Jesús González Barahona',     email: 'jesus.gonzalez.barahona@urjc.es', color: '#3fe3ff' },
+    { name: 'Baltasar Fernández Manjón',   email: 'balta@fdi.ucm.es',                color: '#ffb852' },
+    { name: 'Raquel Hijón Neira',          email: 'raquel.hijon@urjc.es',            color: '#b48cff' },
+    { name: 'Edmundo Tovar Caro',          email: 'edmundo.tovar@upm.es',            color: '#4be07a' }
   ];
 
   /* ---------- Datos: días posibles (2027) ---------- */
