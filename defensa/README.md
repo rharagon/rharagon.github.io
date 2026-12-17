@@ -88,8 +88,11 @@ los cambios se apliquen a la misma URL `/exec`.
 
 ### Qué guarda
 
-- Pestaña **Votos**: `Email`, `Fechas` (ids `ene29,feb3,feb5,feb8`),
-  `Actualizado`.
+- Pestaña **Votos**: `Email`, `Fechas` (lista JSON de ids, p. ej.
+  `["ene29","feb5"]`; así Google Sheets no convierte una fecha suelta como
+  `ene29` en una fecha de calendario) y `Actualizado`. Si en la hoja hay votos
+  antiguos con fechas convertidas por Sheets, la web y el script los siguen
+  interpretando correctamente.
 
 ### Seguridad (lo que sí y lo que no)
 

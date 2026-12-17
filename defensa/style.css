@@ -423,6 +423,11 @@ body::before {
 
 .results { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; }
 
+.results-loading {
+  margin: 0; padding: 34px 0; text-align: center;
+  color: var(--ink-soft); font-weight: 600; font-size: 1.02rem;
+}
+
 .result-row {
   background: var(--panel); border: 1px solid var(--panel-border);
   border-radius: var(--radius); padding: 16px 18px;

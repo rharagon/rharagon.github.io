@@ -97,10 +97,16 @@ function submitVote_(rawEmail, rawDates) {
   var updatedAt = new Date().toISOString();
   var votes = votesSheet_();
   var rowIndex = findRow_(votes, email);
+  // Se guarda como JSON (["ene29","feb5"]) para que Google Sheets no interprete
+  // "ene29" como una fecha al escribir una sola fecha.
+  var cell = JSON.stringify(dates);
   if (rowIndex > 0) {
-    votes.getRange(rowIndex, 1, 1, 3).setValues([[email, dates.join(','), updatedAt]]);
+    votes.getRange(rowIndex, 2).setNumberFormat('@');
+    votes.getRange(rowIndex, 1, 1, 3).setValues([[email, cell, updatedAt]]);
   } else {
-    votes.appendRow([email, dates.join(','), updatedAt]);
+    var next = votes.getLastRow() + 1;
+    votes.getRange(next, 2).setNumberFormat('@');
+    votes.getRange(next, 1, 1, 3).setValues([[email, cell, updatedAt]]);
   }
   return { ok: true, updatedAt: updatedAt };
 }
@@ -114,11 +120,44 @@ function getResults_() {
     for (var i = 0; i < rows.length; i++) {
       var email = clean_(rows[i][0]);
       if (!email) continue;
-      var dates = String(rows[i][1] || '').split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s; });
-      out.push({ email: email, dates: dates, updatedAt: rows[i][2] ? new Date(rows[i][2]).toISOString() : null });
+      out.push({ email: email, dates: parseDates_(rows[i][1]), updatedAt: rows[i][2] ? new Date(rows[i][2]).toISOString() : null });
     }
   }
   return { ok: true, votes: out, totalVoters: CONFIG.ALLOWED.length };
+}
+
+/**
+ * Interpreta la celda de fechas:
+ *  - '["ene29","feb5"]' (formato nuevo)
+ *  - 'ene29,feb5' (texto antiguo)
+ *  - Date: una versión anterior guardaba "ene29" y Sheets lo convertía en la
+ *    fecha 29-ene; se recupera el id a partir del día y el mes.
+ */
+function parseDates_(cell) {
+  var out = [];
+  function push(id) {
+    if (CONFIG.DATES.indexOf(id) !== -1 && out.indexOf(id) === -1) out.push(id);
+  }
+  if (Object.prototype.toString.call(cell) === '[object Date]') {
+    var legacy = { 0: { 29: 'ene29' }, 1: { 3: 'feb3', 5: 'feb5', 8: 'feb8' } };
+    var byDay = legacy[cell.getMonth()];
+    if (byDay && byDay[cell.getDate()]) push(byDay[cell.getDate()]);
+    return out;
+  }
+  var s = String(cell === null || cell === undefined ? '' : cell).trim();
+  if (!s) return out;
+  if (s.charAt(0) === '[') {
+    try {
+      var arr = JSON.parse(s);
+      if (Array.isArray(arr)) {
+        for (var i = 0; i < arr.length; i++) push(String(arr[i]).trim());
+        return out;
+      }
+    } catch (e) { /* sigue como texto */ }
+  }
+  var parts = s.split(',');
+  for (var j = 0; j < parts.length; j++) push(parts[j].trim());
+  return out;
 }
 
 /* ============================================================

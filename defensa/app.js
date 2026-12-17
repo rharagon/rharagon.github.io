@@ -76,6 +76,43 @@
     return null;
   }
 
+  // Convierte lo que devuelve el servidor en ids de fecha válidos.
+  // Google Sheets puede haber convertido "ene29" en una fecha (Date):
+  // "Thu Jan 29 2026 00:00:00 GMT+0100 (...)". También acepta
+  // '["ene29","feb5"]' (formato nuevo) o 'ene29,feb5' (texto antiguo).
+  var SHEET_DAY_TO_ID = {
+    Jan: { 29: 'ene29' },
+    Feb: { 3: 'feb3', 5: 'feb5', 8: 'feb8' }
+  };
+
+  function normalizeDateIds(raw) {
+    var out = [];
+    function push(id) {
+      if (dateById(id) && out.indexOf(id) === -1) out.push(id);
+    }
+    if (!Array.isArray(raw)) return out;
+    raw.forEach(function (item) {
+      if (item === null || item === undefined) return;
+      var s = String(item).trim();
+      if (!s) return;
+      var legacy = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Z][a-z]{2})\s+(\d{1,2})\s+\d{4}\b/);
+      if (legacy) {
+        var byDay = SHEET_DAY_TO_ID[legacy[1]];
+        var mapped = byDay && byDay[parseInt(legacy[2], 10)];
+        if (mapped) push(mapped);
+        return;
+      }
+      if (s.charAt(0) === '[') {
+        try {
+          normalizeDateIds(JSON.parse(s)).forEach(push);
+          return;
+        } catch (e) { /* sigue como texto */ }
+      }
+      s.split(',').forEach(function (part) { push(part.trim()); });
+    });
+    return out;
+  }
+
   var toastTimer = 0;
   function toast(msg) {
     var t = $('toast');
@@ -432,11 +469,14 @@
       if (!v || !Array.isArray(v.dates)) return;
       var voter = voterByEmail(email);
       var name = voter ? voter.name : email;
+      var isMe = state.session && normalizeEmail(state.session.email) === normalizeEmail(email);
+      var label = isMe ? name + ' (tú)' : name;
+      var ids = normalizeDateIds(v.dates);
       voted++;
-      v.dates.forEach(function (id) {
+      ids.forEach(function (id) {
         if (counts[id] === undefined) return;
         counts[id]++;
-        namesByDate[id].push(name);
+        namesByDate[id].push(label);
       });
     });
 
@@ -473,15 +513,18 @@
       renderResults(votes, VOTERS.length, 'Datos guardados en este navegador (modo local).');
       return;
     }
+    var box = $('results');
+    box.innerHTML = '';
+    box.appendChild(el('p', 'results-loading', 'Cargando resultados…'));
     api('getResults', {}).then(function (data) {
       var byEmail = {};
       (data.votes || []).forEach(function (v) {
-        var voter = voterByEmail(v.email);
-        byEmail[normalizeEmail(v.email)] = { dates: v.dates || [], name: voter ? voter.name : v.email };
+        byEmail[normalizeEmail(v.email)] = { dates: normalizeDateIds(v.dates || []) };
       });
       var stamp = new Date().toLocaleTimeString('es-ES');
       renderResults(byEmail, data.totalVoters || VOTERS.length, 'Actualizado a las ' + stamp + '.');
     }, function (err) {
+      box.innerHTML = '';
       $('results-updated').textContent = err.message || 'No se pudieron cargar los resultados.';
     });
   }
