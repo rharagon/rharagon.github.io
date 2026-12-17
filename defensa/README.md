@@ -7,7 +7,9 @@ repositorio (GitHub Pages, Jekyll).
 ## Qué hace
 
 - **Acceso cerrado** a las 6 personas invitadas (lista en `app.js` y, en modo
-  servidor, también en `backend/Code.gs`).
+  servidor, también en `backend/Code.gs`): cada persona **pulsa su nombre** y
+  después **confirma su identidad escribiendo su correo**, que debe coincidir
+  con el que tenemos registrado para ella.
 - **Voto múltiple**: cada persona marca todos los días que le vienen bien:
   - 29 de enero (viernes)
   - 3 de febrero (miércoles)
@@ -39,14 +41,23 @@ defensa/
 | | Modo local (por defecto) | Modo servidor |
 |---|---|---|
 | `config.js` → `apiUrl` | `""` | URL `/exec` de Apps Script |
-| Acceso | eliges tu nombre de la lista | código de 6 cifras enviado a tu correo |
+| Acceso | pulsas tu nombre y escribes tu correo | igual; el servidor revalida el correo contra la lista |
 | Dónde se guarda el voto | solo en tu navegador (`localStorage`) | en una hoja de Google compartida |
 | Resultados | solo los votos de ese navegador | los de todas las personas |
 
 El modo local funciona nada más publicar la página, pero **los votos no se
-comparten** entre dispositivos y la «lista de invitados» es solo una barrera
-visual (el código es público). Para una votación real entre varias personas usa
-el **modo servidor**.
+comparten** entre dispositivos y la confirmación por correo es solo una
+comprobación en el navegador (el código es público). Para una votación real
+entre varias personas usa el **modo servidor**.
+
+## Confirmación de identidad
+
+1. En la lista de invitados, la persona pulsa **su nombre** (las tarjetas
+   muestran solo el nombre, no el correo).
+2. Se abre un panel que pide **escribir su correo electrónico**.
+3. Se compara (sin distinguir mayúsculas ni espacios) con el correo registrado
+   para esa persona en `VOTERS` (`app.js`). Si no coincide, se muestra un error
+   y no se entra; si coincide, se abre la votación.
 
 ## Poner en marcha el modo servidor (una vez)
 
@@ -54,8 +65,8 @@ el **modo servidor**.
 2. En la hoja: **Extensiones → Apps Script**. Borra el contenido del editor y
    pega el archivo [`backend/Code.gs`](backend/Code.gs).
 3. En el editor, elige la función **`setup`** y pulsa **Ejecutar**. Autoriza los
-   permisos cuando te los pida (correo y hojas de cálculo). Se crearán las
-   pestañas **Votos** y **Codigos**.
+   permisos cuando te los pida (hojas de cálculo). Se creará la pestaña
+   **Votos**.
 4. Pulsa **Implementar → Nueva implementación → Aplicación web**:
    - **Ejecutar como:** Yo
    - **Quién puede acceder:** Cualquier persona
@@ -79,15 +90,16 @@ los cambios se apliquen a la misma URL `/exec`.
 
 - Pestaña **Votos**: `Email`, `Fechas` (ids `ene29,feb3,feb5,feb8`),
   `Actualizado`.
-- Pestaña **Codigos**: estado interno de los códigos de verificación y sesiones
-  (caducan a los 10 minutos y a los 7 días respectivamente).
 
 ### Seguridad (lo que sí y lo que no)
 
-- En modo servidor, entrar exige recibir un código en la bandeja de correo de
-  la persona invitada: se demuestra que se controla ese correo.
-- Los votos los escribe únicamente el servidor (Apps Script); la web nunca
-  escribe directamente en la hoja.
+- El acceso queda restringido a los 6 nombres de la lista y exige escribir el
+  correo registrado para la persona seleccionada. No se envía ningún correo ni
+  se comprueba que quien escribe el correo controle esa bandeja: es una
+  confirmación de identidad, no una autenticación fuerte.
+- En modo servidor, los votos los escribe únicamente el servidor (Apps Script),
+  que revalida que el correo esté en `ALLOWED`; la web nunca escribe
+  directamente en la hoja.
 - Los **resultados** son públicos para cualquiera que abra `/defensa/`: solo
   muestran nombre y días marcados. Si quieres ocultarlos, dilo y se protege esa
   vista.

@@ -31,8 +31,8 @@
   /* ---------- Estado ---------- */
 
   var state = {
-    session: null,        // { email, name, token? }
-    pending: null,        // { email, name } esperando código
+    session: null,        // { email, name }
+    candidate: null,      // persona seleccionada a la espera de confirmar su correo
     selected: new Set(),  // ids de fechas marcadas
     returnView: 'login',  // a dónde vuelve "Volver" desde resultados
     sending: false,
@@ -181,78 +181,90 @@
     VOTERS.forEach(function (v) {
       var b = el('button', 'voter');
       b.type = 'button';
+      b.dataset.email = v.email;
       b.appendChild(ghost(v.color));
       var info = el('span', 'voter-info');
       info.appendChild(el('span', 'voter-name', v.name));
-      info.appendChild(el('span', 'voter-email', v.email));
       b.appendChild(info);
-      b.addEventListener('click', function () { beginLogin(v.email); });
+      b.appendChild(el('span', 'voter-go', '›'));
+      b.addEventListener('click', function () { selectVoter(v.email); });
       box.appendChild(b);
     });
   }
 
-  function showLoginPanel() {
-    state.pending = null;
-    $('code-panel').classList.add('hidden');
+  function showVotersPanel() {
+    state.candidate = null;
+    $('confirm-panel').classList.add('hidden');
     $('voters-panel').classList.remove('hidden');
-    $('code-error').textContent = '';
-    $('code-input').value = '';
+    $('confirm-error').textContent = '';
+    $('confirm-email').value = '';
+    $('confirm-form').classList.remove('shake');
   }
 
-  function beginLogin(email) {
+  function selectVoter(email) {
     var v = voterByEmail(email);
-    if (!v) {
-      toast('Ese correo no está en la lista de invitados.');
+    if (!v) return;
+    state.candidate = v;
+    $('confirm-name').textContent = v.name;
+    var holder = $('confirm-avatar');
+    holder.innerHTML = '';
+    holder.appendChild(ghost(v.color));
+    holder.style.setProperty('--ring', v.color);
+    $('confirm-error').textContent = '';
+    $('confirm-email').value = '';
+    $('confirm-email').classList.remove('is-bad');
+    $('confirm-form').classList.remove('shake');
+    $('voters-panel').classList.add('hidden');
+    $('confirm-panel').classList.remove('hidden');
+    $('confirm-email').focus();
+  }
+
+  function shake(node) {
+    node.classList.remove('shake');
+    void node.offsetWidth;
+    node.classList.add('shake');
+  }
+
+  function confirmIdentity(ev) {
+    ev.preventDefault();
+    var v = state.candidate;
+    if (!v) return;
+    var input = $('confirm-email');
+    var err = $('confirm-error');
+    var typed = normalizeEmail(input.value);
+    input.classList.remove('is-bad');
+    if (!typed) {
+      err.textContent = 'Escribe tu correo electrónico.';
+      input.classList.add('is-bad');
+      input.focus();
       return;
     }
+    if (typed !== v.email.toLowerCase()) {
+      err.textContent = 'El correo no coincide con el que tenemos registrado para ' + v.name + '.';
+      input.classList.add('is-bad');
+      shake($('confirm-form'));
+      input.focus();
+      input.select();
+      return;
+    }
+    err.textContent = '';
+
     if (!SERVER) {
       enterSession({ email: v.email, name: v.name });
       return;
     }
-    state.pending = { email: v.email, name: v.name };
-    $('code-email').textContent = v.email;
-    $('code-error').textContent = '';
-    $('code-input').value = '';
-    $('voters-panel').classList.add('hidden');
-    $('code-panel').classList.remove('hidden');
-    $('code-input').focus();
-    requestCode();
-  }
 
-  function requestCode() {
-    if (!state.pending) return;
-    var btn = $('btn-resend');
+    var btn = $('btn-confirm');
     btn.disabled = true;
-    api('requestCode', { email: state.pending.email }).then(function () {
-      $('code-error').textContent = '';
-      toast('Código enviado. Mira tu bandeja de entrada.');
-    }, function (err) {
-      $('code-error').textContent = err.message || 'No se pudo enviar el código.';
-    }).then(function () {
+    btn.textContent = 'Entrando…';
+    api('login', { email: v.email }).then(function () {
       btn.disabled = false;
-    });
-  }
-
-  function verifyCode(ev) {
-    ev.preventDefault();
-    if (!state.pending) return;
-    var code = $('code-input').value.replace(/\D/g, '');
-    if (code.length !== 6) {
-      $('code-error').textContent = 'El código tiene 6 cifras.';
-      return;
-    }
-    var btn = $('btn-verify');
-    btn.disabled = true;
-    btn.textContent = 'Verificando…';
-    $('code-error').textContent = '';
-    api('verifyCode', { email: state.pending.email, code: code }).then(function (data) {
-      var v = voterByEmail(state.pending.email);
-      enterSession({ email: v.email, name: v.name, token: data.token });
-    }, function (err) {
-      $('code-error').textContent = err.message || 'Código incorrecto.';
-    }).then(function () {
+      btn.textContent = 'Confirmar y entrar';
+      enterSession({ email: v.email, name: v.name });
+    }, function (e) {
       btn.disabled = false;
-      btn.textContent = 'Verificar y entrar';
+      btn.textContent = 'Confirmar y entrar';
+      err.textContent = e.message || 'No se pudo conectar con el servidor.';
     });
   }
 
@@ -261,7 +273,7 @@
     var store = loadStore();
     store.session = session;
     saveStore(store);
-    state.pending = null;
+    state.candidate = null;
     openVote();
   }
 
@@ -270,7 +282,7 @@
     var store = loadStore();
     delete store.session;
     saveStore(store);
-    showLoginPanel();
+    showVotersPanel();
     showView('view-login');
   }
 
@@ -361,7 +373,7 @@
       return;
     }
 
-    api('submitVote', { token: state.session.token, email: state.session.email, dates: ids }).then(function (data) {
+    api('submitVote', { email: state.session.email, dates: ids }).then(function (data) {
       setLocalVote(state.session.email, ids);
       done();
       showDone(ids, data.updatedAt);
@@ -557,34 +569,14 @@
   /* ---------- Eventos ---------- */
 
   function bindEvents() {
-    $('btn-other').addEventListener('click', function () {
-      var form = $('other-form');
-      form.classList.toggle('hidden');
-      if (!form.classList.contains('hidden')) $('other-email').focus();
+    $('confirm-form').addEventListener('submit', confirmIdentity);
+
+    $('confirm-email').addEventListener('input', function () {
+      this.classList.remove('is-bad');
     });
-
-    $('other-form').addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var email = normalizeEmail($('other-email').value);
-      if (!email) return;
-      if (voterByEmail(email)) {
-        beginLogin(email);
-      } else {
-        toast('Ese correo no está en la lista de invitados.');
-        $('other-email').focus();
-      }
-    });
-
-    $('code-form').addEventListener('submit', verifyCode);
-
-    $('code-input').addEventListener('input', function () {
-      this.value = this.value.replace(/\D/g, '').slice(0, 6);
-    });
-
-    $('btn-resend').addEventListener('click', requestCode);
 
     $('btn-back').addEventListener('click', function () {
-      showLoginPanel();
+      showVotersPanel();
     });
 
     $('btn-submit').addEventListener('click', submitVote);
@@ -612,7 +604,7 @@
     bindEvents();
 
     $('mode-note').textContent = SERVER
-      ? 'Acceso con código de verificación enviado a tu correo.'
+      ? 'Los votos se guardan en el servidor.'
       : 'Modo local: los votos se guardan solo en este navegador (configura apiUrl en config.js para compartirlos).';
 
     var store = loadStore();

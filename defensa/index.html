@@ -42,38 +42,33 @@
     <section class="view" id="view-login" aria-labelledby="login-title">
       <div class="hero">
         <h1 id="login-title">¿Qué día <span class="hl">defendemos</span>?</h1>
-        <p class="hero-sub">Marca todos los días que te vengan bien. Elige tu nombre para entrar.</p>
+        <p class="hero-sub">Marca todos los días que te vengan bien. Pulsa tu nombre y confirma con tu correo.</p>
       </div>
 
       <div class="panel" id="voters-panel">
-        <h2 class="panel-title">Personas invitadas</h2>
+        <h2 class="panel-title">¿Quién eres?</h2>
         <div class="voters" id="voters"></div>
-
-        <button type="button" class="link-btn" id="btn-other">¿No estás en la lista? Escribe tu correo</button>
-
-        <form class="other-form hidden" id="other-form" novalidate>
-          <label class="sr-only" for="other-email">Correo electrónico</label>
-          <input type="email" id="other-email" placeholder="nombre@universidad.es" autocomplete="email" required>
-          <button type="submit" class="btn btn-primary">Continuar</button>
-        </form>
-
         <p class="mode-note" id="mode-note"></p>
       </div>
 
-      <div class="panel hidden" id="code-panel">
-        <h2 class="panel-title">Revisa tu correo 📬</h2>
-        <p class="code-lead">Hemos enviado un código de 6 cifras a <strong id="code-email"></strong>.</p>
-        <form id="code-form" novalidate>
-          <label class="sr-only" for="code-input">Código de verificación</label>
-          <input type="text" id="code-input" class="code-input" inputmode="numeric" autocomplete="one-time-code"
-                 maxlength="6" pattern="[0-9]*" placeholder="······" aria-describedby="code-error">
-          <p class="form-error" id="code-error" role="alert"></p>
-          <button type="submit" class="btn btn-primary btn-big" id="btn-verify">Verificar y entrar</button>
-        </form>
-        <div class="code-actions">
-          <button type="button" class="link-btn" id="btn-resend">Reenviar código</button>
-          <button type="button" class="link-btn" id="btn-back">Usar otro correo</button>
+      <div class="panel hidden" id="confirm-panel">
+        <button type="button" class="back-link" id="btn-back">← Elegir otra persona</button>
+        <div class="confirm-head">
+          <span class="confirm-avatar" id="confirm-avatar" aria-hidden="true"></span>
+          <div>
+            <h2 class="confirm-name" id="confirm-name"></h2>
+            <p class="confirm-sub">Para confirmar tu identidad, escribe tu correo electrónico. Debe coincidir con el que tenemos registrado.</p>
+          </div>
         </div>
+        <form id="confirm-form" novalidate>
+          <label class="sr-only" for="confirm-email">Correo electrónico</label>
+          <input type="email" id="confirm-email" class="confirm-input" placeholder="tu.correo@universidad.es"
+                 autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="confirm-error">
+          <p class="form-error" id="confirm-error" role="alert"></p>
+          <div class="confirm-actions">
+            <button type="submit" class="btn btn-primary btn-big" id="btn-confirm">Confirmar y entrar</button>
+          </div>
+        </form>
       </div>
     </section>
 

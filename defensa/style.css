@@ -243,46 +243,66 @@ body::before {
 .ghost::before { left: 24%; }
 .ghost::after { left: 52%; }
 
-.voter-name { display: block; font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
-.voter-email { display: block; font-size: 0.78rem; color: var(--ink-dim); word-break: break-all; }
+.voter-info { flex: 1; min-width: 0; }
+.voter-name { display: block; font-weight: 700; font-size: 1.06rem; line-height: 1.25; }
+.voter-go {
+  flex: 0 0 auto; font-size: 1.5rem; line-height: 1; color: var(--ink-dim);
+  transition: color 0.15s, transform 0.15s;
+}
+.voter:hover .voter-go { color: var(--yellow); transform: translateX(3px); }
 
-.link-btn {
-  display: inline-block; margin-top: 14px; padding: 0;
+.mode-note { margin: 16px 0 0; font-size: 0.8rem; color: var(--ink-dim); }
+
+/* ---------- Confirmar identidad ---------- */
+
+#confirm-panel { max-width: 560px; }
+
+.back-link {
+  display: inline-block; margin: 0 0 16px; padding: 0;
   background: none; border: none; cursor: pointer;
   font: inherit; font-size: 0.9rem; color: var(--cyan);
   text-decoration: underline; text-underline-offset: 3px;
 }
-.link-btn:hover { color: #9af0ff; }
-.link-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+.back-link:hover { color: #9af0ff; }
+.back-link:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
 
-.other-form { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.other-form input {
-  flex: 1 1 240px; min-width: 0;
-  font: inherit; color: var(--ink);
+.confirm-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+
+.confirm-avatar {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 74px; height: 74px; border-radius: 50%;
   background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--panel-border); border-radius: 12px;
-  padding: 12px 14px;
+  border: 2px solid var(--ring, var(--yellow));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--ring, var(--yellow)) 45%, transparent);
 }
-.other-form input:focus { outline: 2px solid var(--cyan); border-color: transparent; }
+.confirm-avatar .ghost { width: 46px; height: 46px; }
 
-.mode-note { margin: 16px 0 0; font-size: 0.8rem; color: var(--ink-dim); }
+.confirm-name { margin: 0 0 4px; font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+.confirm-sub { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
 
-/* ---------- Código de verificación ---------- */
-
-.code-lead { margin: 0 0 16px; color: var(--ink-soft); }
-#code-form { text-align: center; }
-
-.code-input {
-  display: block; width: 100%; max-width: 280px; margin: 0 auto 10px;
-  font-family: var(--font-pixel); font-size: 1.5rem; text-align: center; letter-spacing: 0.35em;
-  color: var(--yellow); background: rgba(0, 0, 0, 0.28);
-  border: 2px solid var(--panel-border); border-radius: 14px; padding: 14px 8px 14px 16px;
+.confirm-input {
+  display: block; width: 100%;
+  font: inherit; font-size: 1.05rem; color: var(--ink);
+  background: rgba(0, 0, 0, 0.28);
+  border: 2px solid var(--panel-border); border-radius: 14px;
+  padding: 14px 16px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.code-input:focus { outline: none; border-color: var(--yellow); }
+.confirm-input::placeholder { color: var(--ink-dim); }
+.confirm-input:focus { outline: none; border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 230, 0, 0.16); }
+.confirm-input.is-bad { border-color: var(--red); box-shadow: 0 0 0 4px rgba(255, 77, 94, 0.16); }
 
-.form-error { min-height: 1.3em; margin: 0 0 10px; text-align: center; color: var(--red); font-size: 0.9rem; font-weight: 600; }
+.form-error { min-height: 1.3em; margin: 10px 2px 12px; color: var(--red); font-size: 0.9rem; font-weight: 600; }
 
-.code-actions { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; }
+.confirm-actions { display: flex; justify-content: flex-end; }
+
+#confirm-form.shake { animation: shake 0.32s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
 
 /* ---------- Botones ---------- */
 
